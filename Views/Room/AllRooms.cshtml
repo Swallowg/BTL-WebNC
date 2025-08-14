@@ -1,0 +1,31 @@
+@model List<BTL_RENTING.Models.Room>
+
+@{
+    ViewData["Title"] = "Danh sách phòng đầy đủ";
+}
+
+<div class="container">
+    <h2 class="my-3">Danh sách tất cả phòng trọ</h2>
+
+    <div class="row">
+        @foreach (var room in Model)
+        {
+            <div class="col-12 col-md-4 mb-4">
+                <div class="card h-100 shadow">
+                    <img class="card-img-top" src="~/images/@room.ImageUrl" alt="Image" />
+                    <div class="card-body">
+                        <h5 class="card-title">@room.Title</h5>
+                        <p><strong>Mô tả:</strong> @room.Description</p>
+                        <p><strong>Địa chỉ:</strong> @room.Address</p>
+                        <p><strong>Giá:</strong> @room.Price.ToString("N0") VNĐ</p>
+                        <p><strong>Chủ trọ (Owner ID):</strong> @room.OwnerId</p>
+                        <p><strong>Số người tối đa:</strong> @room.MaxOccupants</p>
+                        <p><strong>Loại phòng:</strong> @room.Category?.NameCategory</p>
+                        <p><strong>Trạng thái:</strong> @(room.IsAvailable ? "Có sẵn" : "Đã thuê")</p>
+                        <p><strong>Verify Key:</strong> @(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(room.VerifyKey)))</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

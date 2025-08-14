@@ -1,0 +1,192 @@
+﻿@model List<BTL_RENTING.Models.Room>
+
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<!-- Hero Section -->
+<section class="hero-section rounded fade-in">
+    <div class="container py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Tìm phòng trọ dễ dàng</h1>
+                <p class="lead mb-4">Nền tảng kết nối người thuê và chủ trọ một cách nhanh chóng, tiện lợi và an toàn.</p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a asp-controller="Room" asp-action="Index" class="btn btn-light btn-lg">
+                        <i class="fas fa-search me-2"></i>Tìm phòng ngay
+                    </a>
+                    <a asp-controller="Room" asp-action="Create" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-plus-circle me-2"></i>Đăng tin
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 d-block mt-4 mt-lg-0">
+                <img src="~/images/room3.jpg" 
+                     alt="Phòng trọ hiện đại" class="img-fluid rounded shadow-lg hero-image" style="width: 100%; height: 400px; object-fit: cover;" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Search Form -->
+<section class="search-form my-5">
+    <form method="get" action="@Url.Action("Index", "Room")" class="mobile-search-form">
+        <div class="row g-3">
+            <div class="col-md-4 col-12">
+                <label for="location" class="form-label">Vị trí</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
+                    <input type="text" id="location" name="location" class="form-control" placeholder="Nhập địa điểm">
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 col-12">
+                <label for="priceRange" class="form-label">Giá (VND)</label>
+                <select id="priceRange" name="priceRange" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="1">Dưới 1 triệu</option>
+                    <option value="2">1 - 2 triệu</option>
+                    <option value="3">2 - 3 triệu</option>
+                    <option value="4">3 - 5 triệu</option>
+                    <option value="5">Trên 5 triệu</option>
+                </select>
+            </div>
+            <div class="col-md-3 col-sm-6 col-12">
+                <label for="categoryId" class="form-label">Loại phòng</label>
+                <select id="categoryId" name="categoryId" class="form-select">
+                    <option value="">Tất cả</option>
+                    @foreach (var category in ViewBag.Categories ?? new List<BTL_RENTING.Models.Category>())
+                    {
+                        <option value="@category.Id">@category.NameCategory</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2 col-12 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100 btn-search">
+                    <i class="fas fa-search me-2"></i>Tìm kiếm
+                </button>
+            </div>
+        </div>
+    </form>
+</section>
+
+<!-- Phòng trọ nổi bật -->
+<section class="featured-section">
+    <h2 class="section-title mb-4">Phòng trọ nổi bật</h2>
+    
+    <div class="row g-4">
+        @foreach (var room in Model)
+        {
+            <div class="col-lg-4 col-md-6 col-sm-6 col-12">
+                <div class="card room-card h-100">
+                    <div class="position-relative">
+                        @if (!string.IsNullOrEmpty(room.ImageUrl))
+                        {
+                            <img src='~/images/@room.ImageUrl' class="card-img-top" alt="@room.Title">
+                        }
+                        else
+                        {
+                            <img src="~/images/room1.jpg" class="card-img-top" alt="Không có ảnh">
+                        }
+                        <span class="badge bg-primary position-absolute top-0 end-0 m-3 px-2 py-1 rounded-pill">@room.Category?.NameCategory</span>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title mb-2">@room.Title</h5>
+                        <p class="card-text text-muted mb-2">
+                            <i class="fas fa-map-marker-alt me-2"></i>@room.Address
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <span class="room-feature"><i class="fas fa-user me-1"></i>@room.MaxOccupants</span>
+                            </div>
+                            <span class="room-price fs-5">@string.Format("{0:n0}", room.Price) đ</span>
+                        </div>
+                        <a asp-controller="Room" asp-action="Details" asp-route-id="@room.Id" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-info-circle me-2"></i>Xem chi tiết
+                        </a>
+                    </div>
+                    <div class="card-footer bg-white">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-user-circle fs-4 me-2 text-secondary"></i>
+                            <small class="text-muted">@room.Owner?.FullName</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    
+    <div class="text-center mt-4">
+        <a asp-controller="Room" asp-action="Index" class="btn btn-outline-primary btn-lg px-4">
+            <i class="fas fa-th-list me-2"></i>Xem tất cả phòng trọ
+        </a>
+    </div>
+</section>
+
+<!-- Cách thức hoạt động -->
+<section class="bg-light-subtle py-5 my-5 rounded">
+    <div class="container">
+        <h2 class="section-title text-center mb-5">Cách thức hoạt động</h2>
+        
+        <div class="row g-4">
+            <div class="col-md-4 col-sm-12">
+                <div class="card border-0 bg-transparent text-center h-100">
+                    <div class="card-body">
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto mb-4" style="width: 80px; height: 80px;">
+                            <i class="fas fa-search fa-2x"></i>
+                        </div>
+                        <h4>Tìm kiếm</h4>
+                        <p class="text-muted">Tìm kiếm phòng trọ phù hợp với nhu cầu của bạn thông qua bộ lọc thông minh.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="card border-0 bg-transparent text-center h-100">
+                    <div class="card-body">
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto mb-4" style="width: 80px; height: 80px;">
+                            <i class="fas fa-calendar-check fa-2x"></i>
+                        </div>
+                        <h4>Đặt lịch</h4>
+                        <p class="text-muted">Đặt lịch xem phòng trực tiếp hoặc liên hệ trực tiếp với chủ trọ qua hệ thống.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="card border-0 bg-transparent text-center h-100">
+                    <div class="card-body">
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto mb-4" style="width: 80px; height: 80px;">
+                            <i class="fas fa-key fa-2x"></i>
+                        </div>
+                        <h4>Ký hợp đồng</h4>
+                        <p class="text-muted">Thuê phòng và ký hợp đồng an toàn với sự đảm bảo từ nền tảng của chúng tôi.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Đối tác và khách hàng -->
+<section class="mb-5">
+    <h2 class="section-title text-center mb-5">Đối tác của chúng tôi</h2>
+    
+    <div class="row g-4 align-items-center justify-content-center text-center">
+        <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+            <img src="~/images/room2.jpg" alt="Partner 1" class="img-fluid opacity-75">
+        </div>
+        <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+            <img src="~/images/room3.jpg" alt="Partner 2" class="img-fluid opacity-75">
+        </div>
+        <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+            <img src="~/images/room4.jpg" alt="Partner 3" class="img-fluid opacity-75">
+        </div>
+        <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+            <img src="~/images/room5.jpg" alt="Partner 4" class="img-fluid opacity-75">
+        </div>
+        <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+            <img src="~/images/room1.jpg" alt="Partner 5" class="img-fluid opacity-75">
+        </div>
+        <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+            <img src="~/images/room2.jpg" alt="Partner 6" class="img-fluid opacity-75">
+        </div>
+    </div>
+</section>

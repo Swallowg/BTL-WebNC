@@ -1,0 +1,206 @@
+@model BTL_RENTING.Models.Rental
+
+@{
+    ViewData["Title"] = "Chi tiết đặt phòng";
+}
+
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-12 mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1>Chi tiết đặt phòng #@Model.Id</h1>
+                <a asp-action="MyRentals" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i> Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">Thông tin phòng</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            @if (!string.IsNullOrEmpty(Model.Room?.ImageUrl))
+                            {
+                                <img src="~/images/@Model.Room.ImageUrl" alt="@Model.Room.Title" class="img-fluid rounded" />
+                            }
+                            else
+                            {
+                                <img src="~/images/room-placeholder.jpg" alt="Hình ảnh phòng" class="img-fluid rounded" />
+                            }
+                        </div>
+                        <div class="col-md-8">
+                            <h4><a asp-controller="Room" asp-action="Details" asp-route-id="@Model.RoomId">@Model.Room?.Title</a></h4>
+                            <p><strong>Địa chỉ:</strong> @Model.Room?.Address</p>
+                            <p><strong>Loại phòng:</strong> @Model.Room?.Category?.NameCategory</p>
+                            <p><strong>Giá phòng:</strong> @(Model.Room != null ? Model.Room.Price.ToString("N0") : "0") VNĐ/tháng</p>
+                            <p><strong>Chủ phòng:</strong> @Model.Room?.Owner?.FullName</p>
+                            <p><strong>Liên hệ:</strong> @Model.Room?.Owner?.PhoneNumber</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow mb-4">
+                <div class="card-header bg-info text-white">
+                    <h3 class="mb-0">Chi tiết đặt phòng</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-5">Ngày bắt đầu:</dt>
+                                <dd class="col-sm-7">@Model.StartDate.ToString("dd/MM/yyyy")</dd>
+
+                                <dt class="col-sm-5">Ngày kết thúc:</dt>
+                                <dd class="col-sm-7">@Model.EndDate.ToString("dd/MM/yyyy")</dd>
+
+                                <dt class="col-sm-5">Thời gian thuê:</dt>
+                                <dd class="col-sm-7">
+                                    @{
+                                        int days = (int)(Model.EndDate - Model.StartDate).TotalDays;
+                                        decimal months = days / 30.0m;
+                                    }
+                                    @days ngày (@Math.Round(months, 2) tháng)
+                                </dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-5">Trạng thái:</dt>
+                                <dd class="col-sm-7">
+                                    @switch (Model.Status)
+                                    {
+                                        case "Pending":
+                                            <span class="badge bg-warning">Đang chờ duyệt</span>
+                                            break;
+                                        case "Confirmed":
+                                            <span class="badge bg-success">Đã xác nhận</span>
+                                            break;
+                                        case "Completed":
+                                            <span class="badge bg-info">Đã hoàn thành</span>
+                                            break;
+                                        case "Cancelled":
+                                            <span class="badge bg-danger">Đã hủy</span>
+                                            break;
+                                        default:
+                                            <span class="badge bg-secondary">@Model.Status</span>
+                                            break;
+                                    }
+                                </dd>
+
+                                <dt class="col-sm-5">Thanh toán:</dt>
+                                <dd class="col-sm-7">
+                                    @if (Model.PaymentStatus)
+                                    {
+                                        <span class="badge bg-success">Đã thanh toán</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Chưa thanh toán</span>
+                                    }
+                                </dd>
+
+                                <dt class="col-sm-5">Ngày đặt phòng:</dt>
+                                <dd class="col-sm-7">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <h5>Thông tin thanh toán</h5>
+                        <div class="alert alert-secondary">
+                            @{
+                                decimal roomPrice = Model.Room != null ? Model.Room.Price : 0;
+                                decimal totalAmount = roomPrice * months;
+                                decimal depositAmount = totalAmount * 0.1m;
+                            }
+                            <p><strong>Giá phòng:</strong> @roomPrice.ToString("N0") VNĐ/tháng</p>
+                            <p><strong>Tổng tiền:</strong> @totalAmount.ToString("N0") VNĐ</p>
+                            <p><strong>Tiền đặt cọc (10%):</strong> @depositAmount.ToString("N0") VNĐ</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0">Thông tin người thuê</h3>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-user-circle" style="font-size: 4rem; color: #6c757d;"></i>
+                    </div>
+                    
+                    <dl class="row">
+                        <dt class="col-sm-5">Họ tên:</dt>
+                        <dd class="col-sm-7">@Model.User?.FullName</dd>
+
+                        <dt class="col-sm-5">Email:</dt>
+                        <dd class="col-sm-7">@Model.User?.Email</dd>
+
+                        <dt class="col-sm-5">Số điện thoại:</dt>
+                        <dd class="col-sm-7">@Model.User?.PhoneNumber</dd>
+
+                        @if (!string.IsNullOrEmpty(Model.User?.CCCD))
+                        {
+                            <dt class="col-sm-5">CCCD/CMND:</dt>
+                            <dd class="col-sm-7">@Model.User?.CCCD</dd>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.User?.Address))
+                        {
+                            <dt class="col-sm-5">Địa chỉ:</dt>
+                            <dd class="col-sm-7">@Model.User?.Address</dd>
+                        }
+                    </dl>
+                </div>
+            </div>
+
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">Thao tác</h3>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        @if (!Model.PaymentStatus && Model.Status == "Pending")
+                        {
+                            <a asp-action="Payment" asp-route-id="@Model.Id" class="btn btn-primary btn-lg">
+                                <i class="fas fa-credit-card me-1"></i> Thanh toán đặt cọc
+                            </a>
+                        }
+
+                        @if (Model.Status == "Pending")
+                        {
+                            <form asp-action="Cancel" asp-route-id="@Model.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-danger btn-lg w-100" onclick="return confirm('Bạn có chắc chắn muốn hủy đặt phòng này không?')">
+                                    <i class="fas fa-times-circle me-1"></i> Hủy đặt phòng
+                                </button>
+                            </form>
+                        }
+
+                        <a asp-action="MyRentals" class="btn btn-outline-secondary">
+                            <i class="fas fa-list me-1"></i> Xem tất cả đơn đặt phòng
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Add any client-side scripts here if needed
+        });
+    </script>
+} 

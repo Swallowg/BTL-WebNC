@@ -1,0 +1,54 @@
+@model BTL_RENTING.Models.Rental
+
+@{
+    ViewData["Title"] = "Đặt phòng thành công";
+}
+
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h2 class="mb-0"><i class="bi bi-check-circle-fill me-2"></i>Đặt phòng thành công!</h2>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-check-circle text-success" style="font-size: 5rem;"></i>
+                        <h3 class="mt-3">Cảm ơn bạn đã đặt phòng và thanh toán!</h3>
+                        <p class="text-muted">Mã đặt phòng của bạn là: <strong>#@Model.Id</strong></p>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h4>Thông tin phòng:</h4>
+                            <p><strong>Tên phòng:</strong> @(Model.Room?.Title ?? "Không có thông tin")</p>
+                            <p><strong>Địa chỉ:</strong> @(Model.Room?.Address ?? "Không có thông tin")</p>
+                            <p><strong>Chủ phòng:</strong> @(Model.Room?.Owner?.FullName ?? "Không có thông tin")</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h4>Thông tin đặt phòng:</h4>
+                            <p><strong>Ngày bắt đầu:</strong> @Model.StartDate.ToString("dd/MM/yyyy")</p>
+                            <p><strong>Ngày kết thúc:</strong> @Model.EndDate.ToString("dd/MM/yyyy")</p>
+                            <p><strong>Trạng thái:</strong> <span class="badge bg-success">Đã thanh toán</span></p>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <h5><i class="bi bi-info-circle me-2"></i>Thông tin quan trọng</h5>
+                        <ul>
+                            <li>Bạn đã thanh toán tiền đặt cọc 10% thành công</li>
+                            <li>Chủ nhà sẽ liên hệ với bạn trong thời gian sớm nhất</li>
+                            <li>Phần tiền còn lại sẽ được thanh toán trực tiếp cho chủ nhà khi nhận phòng</li>
+                            <li>Bạn có thể xem lại thông tin đặt phòng trong mục "Phòng đã đặt" trong tài khoản của bạn</li>
+                        </ul>
+                    </div>
+
+                    <div class="d-grid gap-2 col-md-6 mx-auto mt-4">
+                        <a asp-action="MyRentals" class="btn btn-primary">Xem phòng đã đặt</a>
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Về trang chủ</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 

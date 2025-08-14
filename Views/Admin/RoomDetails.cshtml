@@ -1,0 +1,203 @@
+@model BTL_RENTING.Models.Room
+@{
+    ViewData["Title"] = "Chi tiết phòng trọ";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid px-4">
+    <h1 class="mt-4">Chi tiết phòng trọ</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a asp-action="Index">Trang quản trị</a></li>
+        <li class="breadcrumb-item"><a asp-action="Rooms">Quản lý phòng trọ</a></li>
+        <li class="breadcrumb-item active">Chi tiết phòng trọ</li>
+    </ol>
+
+    <div class="row">
+        <!-- Room Info Column -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <i class="fas fa-home me-1"></i>
+                        Thông tin cơ bản
+                    </div>
+                    <div>
+                        @if (Model.IsAvailable)
+                        {
+                            <span class="badge bg-success">Đang cho thuê</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Đã ẩn</span>
+                        }
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-12 text-center mb-4">
+                            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                            {
+                                <img src="~/images/@Model.ImageUrl" class="img-fluid rounded" style="max-height: 300px;" alt="@Model.Title" />
+                            }
+                            else
+                            {
+                                <img src="~/images/room-placeholder.jpg" class="img-fluid rounded" style="max-height: 300px;" alt="No image available" />
+                            }
+                        </div>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-md-3 fw-bold">Mã phòng:</div>
+                        <div class="col-md-9">@Model.Id</div>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-md-3 fw-bold">Tiêu đề:</div>
+                        <div class="col-md-9">@Model.Title</div>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-md-3 fw-bold">Địa chỉ:</div>
+                        <div class="col-md-9">@Model.Address</div>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-md-3 fw-bold">Giá thuê:</div>
+                        <div class="col-md-9 text-danger fw-bold">@Model.Price.ToString("N0") đ</div>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-md-3 fw-bold">Loại phòng:</div>
+                        <div class="col-md-9">@Model.Category.NameCategory</div>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-md-3 fw-bold">Số người tối đa:</div>
+                        <div class="col-md-9">@Model.MaxOccupants người</div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-3 fw-bold">Mô tả:</div>
+                        <div class="col-md-9">@Html.Raw(Model.Description.Replace("\n", "<br />"))</div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="d-flex justify-content-between">
+                                <a href="@Url.Action("Details", "Room", new { id = Model.Id })" target="_blank" class="btn btn-primary">
+                                    <i class="fas fa-external-link-alt me-1"></i> Xem trang chi tiết
+                                </a>
+                                <div>
+                                    <form asp-action="ToggleRoomStatus" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@Model.Id" />
+                                        <button type="submit" class="btn @(Model.IsAvailable ? "btn-warning" : "btn-success")" title="@(Model.IsAvailable ? "Ẩn phòng" : "Hiện phòng")">
+                                            <i class="fas @(Model.IsAvailable ? "fa-eye-slash" : "fa-eye") me-1"></i>
+                                            @(Model.IsAvailable ? "Ẩn phòng" : "Hiện phòng")
+                                        </button>
+                                    </form>
+                                    <button type="button" class="btn btn-danger ms-2" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                                        <i class="fas fa-trash me-1"></i> Xóa phòng
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comments Section -->
+            @if (Model.Comments.Any())
+            {
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-comments me-1"></i>
+                        Bình luận (@Model.Comments.Count)
+                    </div>
+                    <div class="card-body">
+                        @foreach (var comment in Model.Comments.OrderByDescending(c => c.CreatedAt))
+                        {
+                            <div class="d-flex mb-3">
+                                <div class="flex-shrink-0">
+                                    <div class="avatar bg-primary rounded-circle text-white d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                </div>
+                                <div class="ms-3 flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <h6 class="mb-0">@comment.User.FullName</h6>
+                                        <small class="text-muted">@comment.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small>
+                                    </div>
+                                    <p class="mb-0">@comment.Content</p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Owner Info & Related Column -->
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-user me-1"></i>
+                    Thông tin chủ phòng
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <div class="avatar bg-primary rounded-circle text-white d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px; font-size: 2rem;">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h5 class="mb-0">@Model.Owner.FullName</h5>
+                        <p class="text-muted mb-0">@(Model.Owner.Role == "admin" ? "Quản trị viên" : "Người dùng")</p>
+                    </div>
+
+                    <hr />
+
+                    <div class="row mb-2">
+                        <div class="col-md-4 fw-bold">Email:</div>
+                        <div class="col-md-8">@Model.Owner.Email</div>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-md-4 fw-bold">Điện thoại:</div>
+                        <div class="col-md-8">@Model.Owner.PhoneNumber</div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Địa chỉ:</div>
+                        <div class="col-md-8">@Model.Owner.Address</div>
+                    </div>
+
+                    <a asp-action="UserDetails" asp-route-id="@Model.Owner.Id" class="btn btn-outline-primary btn-sm d-block">
+                        <i class="fas fa-user me-1"></i> Xem chi tiết người dùng
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Xác nhận xóa</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Bạn có chắc chắn muốn xóa phòng trọ "<strong>@Model.Title</strong>" không?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <form asp-action="DeleteRoom" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-danger">Xóa</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div> 

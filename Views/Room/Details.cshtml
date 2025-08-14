@@ -1,0 +1,402 @@
+@model BTL_RENTING.Models.Room
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Room")" class="text-decoration-none">Phòng trọ</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Room Images and Details -->
+        <div class="col-lg-8 mb-4">
+            <!-- Room Image -->
+            <div class="card shadow-sm overflow-hidden mb-4">
+                <div class="ratio ratio-16x9">
+                    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                    {
+                        <img src="~/images/@Model.ImageUrl" alt="@Model.Title" class="card-img-top" style="object-fit: cover;">
+                    }
+                    else
+                    {
+                        <img src="~/images/room1.jpg" alt="Không có ảnh" class="card-img-top">
+                    }
+                </div>
+            </div>
+
+            <!-- Room Info -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h1 class="h2 mb-0">@Model.Title</h1>
+                        <span class="badge bg-primary fs-5 px-3 py-2 rounded-pill">@string.Format("{0:n0}", Model.Price) đ/tháng</span>
+                    </div>
+                    <p class="text-muted mb-3">
+                        <i class="fas fa-map-marker-alt me-2"></i>@Model.Address
+                    </p>
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <span class="badge bg-light text-dark p-2"><i class="fas fa-home me-2"></i>@Model.Category?.NameCategory</span>
+                        <span class="badge bg-light text-dark p-2"><i class="fas fa-users me-2"></i>@Model.MaxOccupants người</span>
+                        <span class="badge bg-light text-dark p-2"><i class="fas fa-circle me-2 @(Model.IsAvailable ? "text-success" : "text-danger")"></i>@(Model.IsAvailable ? "Còn phòng" : "Đã cho thuê")</span>
+                    </div>
+                    <hr>
+                    <h4 class="mb-3">Mô tả</h4>
+                    <div class="description mb-4">
+                        @if (!string.IsNullOrEmpty(Model.Description))
+                        {
+                            <p>@Model.Description</p>
+                        }
+                        else
+                        {
+                            <p class="text-muted">Không có mô tả chi tiết.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="col-lg-4">
+            <!-- Landlord Info -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Thông tin chủ trọ</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="flex-shrink-0">
+                            <div class="avatar bg-light rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <i class="fas fa-user fs-3 text-primary"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h5 class="mb-1">@Model.Owner?.FullName</h5>
+                            <p class="text-muted mb-0">Chủ trọ</p>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="mb-2">
+                        <i class="fas fa-envelope me-2 text-muted"></i>
+                        <a href="mailto:@Model.Owner?.Email" class="text-decoration-none">@Model.Owner?.Email</a>
+                    </div>
+                    <div class="mb-2">
+                        <i class="fas fa-phone me-2 text-muted"></i>
+                        <a href="tel:@Model.Owner?.PhoneNumber" class="text-decoration-none">@Model.Owner?.PhoneNumber</a>
+                    </div>
+                    <div class="mb-3">
+                        <i class="fas fa-map-marker-alt me-2 text-muted"></i>
+                        @(string.IsNullOrEmpty(Model.Owner?.Address) ? "Chưa cập nhật" : Model.Owner.Address)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Form -->
+            @if (Model.IsAvailable)
+            {
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Đặt lịch xem phòng</h5>
+                    </div>
+                    <div class="card-body">
+                        @if (Context.Session.GetInt32("UserId") != null)
+                        {
+                            <form asp-controller="Rental" asp-action="Create" method="post" id="booking-form">
+                                <input type="hidden" name="roomId" value="@Model.Id" />
+                                <div class="mb-3">
+                                    <label for="startDate" class="form-label">Ngày nhận phòng</label>
+                                    <input type="date" class="form-control" id="startDate" name="startDate" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="endDate" class="form-label">Ngày trả phòng</label>
+                                    <input type="date" class="form-control" id="endDate" name="endDate" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="message" class="form-label">Lời nhắn (không bắt buộc)</label>
+                                    <textarea class="form-control" id="message" name="message" rows="3"></textarea>
+                                </div>
+                                <div class="alert alert-info small mb-3">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Chủ trọ sẽ liên hệ với bạn để xác nhận sau khi bạn đặt phòng.
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-calendar-check me-2"></i>Đặt phòng
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <div class="text-center py-3">
+                                <p class="mb-3">Vui lòng đăng nhập để đặt phòng</p>
+                                <a href="@Url.Action("Login", "Account", new { returnUrl = Url.Action("Details", "Room", new { id = Model.Id }) })" class="btn btn-primary">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Đăng nhập ngay
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card shadow-sm border-danger mb-4">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0">Phòng đã được đặt</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <i class="fas fa-calendar-times fa-3x text-danger mb-3"></i>
+                        <p>Phòng này hiện đã được đặt. Vui lòng xem các phòng khác.</p>
+                        <a href="@Url.Action("Index", "Room")" class="btn btn-outline-primary mt-2">
+                            <i class="fas fa-search me-2"></i>Tìm phòng khác
+                        </a>
+                    </div>
+                </div>
+            }
+
+            <!-- Similar Rooms -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Phòng tương tự</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        @foreach (var room in ViewBag.SimilarRooms ?? new List<BTL_RENTING.Models.Room>())
+                        {
+                            <a href="@Url.Action("Details", "Room", new { id = room.Id })" class="list-group-item list-group-item-action">
+                                <div class="d-flex">
+                                    <div class="flex-shrink-0">
+                                        @if (!string.IsNullOrEmpty(room.ImageUrl))
+                                        {
+                                            <img src="~/images/@room.ImageUrl" class="rounded" alt="@room.Title" width="70" height="70" style="object-fit: cover;">
+                                        }
+                                        else
+                                        {
+                                            <div class="bg-light rounded d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                                                <i class="fas fa-home text-secondary"></i>
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h6 class="mb-1 text-truncate">@room.Title</h6>
+                                        <p class="mb-1 small text-muted text-truncate">
+                                            <i class="fas fa-map-marker-alt me-1"></i>@room.Address
+                                        </p>
+                                        <p class="mb-0 text-primary fw-bold">@string.Format("{0:n0}", room.Price) đ/tháng</p>
+                                    </div>
+                                </div>
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comments Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h4 class="mb-0">Đánh giá và nhận xét</h4>
+                </div>
+                <div class="card-body">
+                    @if (Model.Comments != null && Model.Comments.Any())
+                    {
+                        <div class="comments-list">
+                            @foreach (var comment in Model.Comments.OrderByDescending(c => c.CreatedAt))
+                            {
+                                <div class="comment-item mb-4">
+                                    <div class="d-flex">
+                                        <div class="flex-shrink-0">
+                                            <div class="avatar bg-light rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                                <i class="fas fa-user text-primary"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <h6 class="mb-0">@comment.User?.FullName</h6>
+                                                <small class="text-muted">@comment.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small>
+                                            </div>
+                                            <p class="mb-0">@comment.Content</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center my-4">Chưa có nhận xét nào.</p>
+                    }
+
+                    @if (Context.Session.GetInt32("UserId") != null)
+                    {
+                        <hr>
+                        <h5 class="mb-3">Thêm nhận xét</h5>
+                        <div id="comment-form-container">
+                            <div id="comment-form-alert" class="alert d-none" role="alert"></div>
+                            <form id="comment-form">
+                                <input type="hidden" name="RoomId" id="commentRoomId" value="@Model.Id" />
+                                <div class="mb-3">
+                                    <textarea name="Content" id="commentContent" class="form-control" rows="3" placeholder="Nhập nhận xét của bạn..." required></textarea>
+                                </div>
+                                <div class="text-end">
+                                    <button type="button" id="comment-submit-btn" class="btn btn-primary">
+                                        <i class="fas fa-paper-plane me-2"></i>Gửi nhận xét
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    }
+                    else
+                    {
+                        <hr>
+                        <div class="alert alert-info">
+                            <p class="mb-0">Vui lòng <a href="@Url.Action("Login", "Account")" class="alert-link">đăng nhập</a> để thêm nhận xét.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Lấy DOM Elements dùng để thao tác với form, nút và vùng hiển thị thông báo
+        document.addEventListener('DOMContentLoaded', function() {
+            // Comment Form AJAX
+            const commentForm = document.getElementById('comment-form');
+            const commentSubmitBtn = document.getElementById('comment-submit-btn');
+            const commentAlert = document.getElementById('comment-form-alert');
+            
+            if (commentSubmitBtn) {
+                //Lấy RoomId và nội dung từu form khi nhấn click
+                commentSubmitBtn.addEventListener('click', function() {
+                    const roomId = document.getElementById('commentRoomId').value;
+                    const content = document.getElementById('commentContent').value;
+                    
+                    if (!content.trim()) {
+                        showCommentAlert('Nội dung đánh giá không được để trống.', 'danger');
+                        return;
+                    }
+                    
+                    // Get anti-forgery token
+                    const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+                    
+                    //Gửi request ajax đến server
+                    fetch('@Url.Action("Create", "Comment")', {
+                        method: 'POST',//Gửi post request -->đến Create
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': token
+                        },
+                        body: JSON.stringify({
+                            //Gửi kiểu dữ liệu Json
+                            RoomId: roomId,
+                            Content: content
+                        })
+                    })
+                    .then(response => response.json())
+                    Xử lý phản hồi từ seeerver 
+                    .then(data => {
+                        if (data.success) {
+                            showCommentAlert(data.message, 'success');
+                            document.getElementById('commentContent').value = '';
+                            
+                            // Reload comments section (or append new comment dynamically)
+                            setTimeout(() => {
+                                window.location.reload();
+                            }, 1500);
+                        } else {
+                            showCommentAlert(data.message, 'danger');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showCommentAlert('Có lỗi xảy ra khi gửi đánh giá. Vui lòng thử lại.', 'danger');
+                    });
+                });
+            }
+            //hiển thị thông báo
+            function showCommentAlert(message, type) {
+                const alertElement = document.getElementById('comment-form-alert');
+                if (alertElement) {
+                    alertElement.textContent = message;
+                    alertElement.className = `alert alert-${type}`;
+                    setTimeout(() => {
+                        alertElement.className = 'alert d-none';
+                    }, 5000);
+                }
+            }
+            
+            // Booking Form Validation --> kiểm tra ngày thuue và trả phòng hợp lệ trước khi gửi form đặt phòng
+            const bookingForm = document.getElementById('booking-form');
+            if (bookingForm) {
+                bookingForm.addEventListener('submit', function(e) {
+                    const startDateInput = document.getElementById('startDate');
+                    const endDateInput = document.getElementById('endDate');
+                    const startDate = new Date(startDateInput.value);
+                    const endDate = new Date(endDateInput.value);
+                    const today = new Date();
+                    
+                    // Reset error messages
+                    document.querySelectorAll('.date-error').forEach(el => el.remove());
+                    
+                    // Validate start date is not in the past
+                    if (startDate < today) {
+                        e.preventDefault();
+                        const errorDiv = document.createElement('div');
+                        errorDiv.className = 'text-danger small mt-1 date-error';
+                        errorDiv.textContent = 'Ngày nhận phòng không thể là ngày trong quá khứ';
+                        startDateInput.parentNode.appendChild(errorDiv);
+                    }
+                    
+                    // Validate end date is after start date
+                    if (endDate <= startDate) {
+                        e.preventDefault();
+                        const errorDiv = document.createElement('div');
+                        errorDiv.className = 'text-danger small mt-1 date-error';
+                        errorDiv.textContent = 'Ngày trả phòng phải sau ngày nhận phòng';
+                        endDateInput.parentNode.appendChild(errorDiv);
+                    }
+                });
+                
+                // Set minimum dates for date inputs
+                const today = new Date();
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                
+                const formatDate = (date) => {
+                    const year = date.getFullYear();
+                    const month = String(date.getMonth() + 1).padStart(2, '0');
+                    const day = String(date.getDate()).padStart(2, '0');
+                    return `${year}-${month}-${day}`;
+                };
+                
+                const startDateInput = document.getElementById('startDate');
+                const endDateInput = document.getElementById('endDate');
+                
+                if (startDateInput && endDateInput) {
+                    startDateInput.min = formatDate(today);
+                    endDateInput.min = formatDate(tomorrow);
+                    
+                    // Update end date min value when start date changes
+                    startDateInput.addEventListener('change', function() {
+                        if (this.value) {
+                            const nextDay = new Date(this.value);
+                            nextDay.setDate(nextDay.getDate() + 1);
+                            endDateInput.min = formatDate(nextDay);
+                        }
+                    });
+                }
+            }
+        });
+    </script>
+}

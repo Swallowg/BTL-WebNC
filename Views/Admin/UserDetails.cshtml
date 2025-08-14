@@ -1,0 +1,184 @@
+@model BTL_RENTING.Models.User
+@{
+    ViewData["Title"] = "Chi tiết người dùng";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid px-4">
+    <h1 class="mt-4">Chi tiết người dùng</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a asp-action="Index">Trang quản trị</a></li>
+        <li class="breadcrumb-item"><a asp-action="Users">Quản lý người dùng</a></li>
+        <li class="breadcrumb-item active">Chi tiết người dùng</li>
+    </ol>
+
+    <div class="row">
+        <!-- User Info Column -->
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-user me-1"></i>
+                    Thông tin cơ bản
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <div class="avatar bg-primary rounded-circle text-white d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 100px; height: 100px; font-size: 2.5rem;">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h5 class="mb-0">@Model.FullName</h5>
+                        <p class="text-muted mb-0">@(Model.Role == "admin" ? "Quản trị viên" : "Người dùng")</p>
+                    </div>
+
+                    <hr />
+
+                    <div class="row mb-2">
+                        <div class="col-md-4 fw-bold">Mã:</div>
+                        <div class="col-md-8">@Model.Id</div>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-md-4 fw-bold">Email:</div>
+                        <div class="col-md-8">@Model.Email</div>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-md-4 fw-bold">Điện thoại:</div>
+                        <div class="col-md-8">@Model.PhoneNumber</div>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-md-4 fw-bold">CCCD:</div>
+                        <div class="col-md-8">@(string.IsNullOrEmpty(Model.CCCD) ? "Chưa cập nhật" : Model.CCCD)</div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Địa chỉ:</div>
+                        <div class="col-md-8">@Model.Address</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Rooms Column -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-home me-1"></i>
+                    Phòng trọ đã đăng (@Model.OwnedRooms.Count)
+                </div>
+                <div class="card-body">
+                    @if (Model.OwnedRooms.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Mã</th>
+                                        <th>Tiêu đề</th>
+                                        <th>Địa chỉ</th>
+                                        <th>Giá thuê</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var room in Model.OwnedRooms.OrderByDescending(r => r.Id))
+                                    {
+                                        <tr>
+                                            <td>@room.Id</td>
+                                            <td>@room.Title</td>
+                                            <td>@room.Address</td>
+                                            <td>@room.Price.ToString("N0") đ</td>
+                                            <td>
+                                                @if (room.IsAvailable)
+                                                {
+                                                    <span class="badge bg-success">Đang cho thuê</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">Đã ẩn</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <a asp-action="RoomDetails" asp-route-id="@room.Id" class="btn btn-sm btn-info">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-center text-muted mb-0">Người dùng chưa đăng phòng trọ nào</p>
+                    }
+                </div>
+            </div>
+
+            <!-- User Rentals Column -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-calendar-check me-1"></i>
+                    Lịch sử đặt phòng (@Model.Rentals.Count)
+                </div>
+                <div class="card-body">
+                    @if (Model.Rentals.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Mã</th>
+                                        <th>Phòng đặt</th>
+                                        <th>Ngày bắt đầu</th>
+                                        <th>Ngày kết thúc</th>
+                                        <th>Trạng thái</th>
+                                        <th>Ngày đặt</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var rental in Model.Rentals.OrderByDescending(r => r.CreatedAt))
+                                    {
+                                        <tr>
+                                            <td>@rental.Id</td>
+                                            <td>@rental.Room.Title</td>
+                                            <td>@rental.StartDate.ToString("dd/MM/yyyy")</td>
+                                            <td>@rental.EndDate.ToString("dd/MM/yyyy")</td>
+                                            <td>
+                                                @switch (rental.Status)
+                                                {
+                                                    case "Pending":
+                                                        <span class="badge bg-warning text-dark">Chờ xác nhận</span>
+                                                        break;
+                                                    case "Confirmed":
+                                                        <span class="badge bg-success">Đã xác nhận</span>
+                                                        break;
+                                                    case "Completed":
+                                                        <span class="badge bg-primary">Hoàn thành</span>
+                                                        break;
+                                                    case "Cancelled":
+                                                        <span class="badge bg-danger">Đã hủy</span>
+                                                        break;
+                                                    default:
+                                                        <span class="badge bg-secondary">@rental.Status</span>
+                                                        break;
+                                                }
+                                            </td>
+                                            <td>@rental.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-center text-muted mb-0">Người dùng chưa đặt phòng nào</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 

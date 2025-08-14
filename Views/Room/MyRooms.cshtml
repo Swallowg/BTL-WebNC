@@ -1,0 +1,276 @@
+@model IEnumerable<BTL_RENTING.Models.Room>
+
+@{
+    ViewData["Title"] = "Quản lý phòng trọ";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="display-5">@ViewData["Title"]</h1>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fas fa-plus-circle me-2"></i>Đăng tin phòng mới
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            <p class="mb-0">Bạn chưa có phòng trọ nào. Hãy đăng tin phòng trọ mới!</p>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Danh sách phòng đã đăng</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Tiêu đề</th>
+                                        <th>Địa chỉ</th>
+                                        <th>Giá (VNĐ/tháng)</th>
+                                        <th>Loại phòng</th>
+                                        <th>Trạng thái</th>
+                                        <th>Người thuê</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <a asp-action="Details" asp-route-id="@item.Id" class="fw-bold text-decoration-none">
+                                                    @item.Title
+                                                </a>
+                                            </td>
+                                            <td>@item.Address</td>
+                                            <td>@item.Price.ToString("N0")</td>
+                                            <td>@(item.Category?.NameCategory ?? "Không rõ")</td>
+                                            <td>
+                                                @if (item.IsAvailable)
+                                                {
+                                                    <span class="badge bg-success">Có sẵn</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-danger">Đã thuê</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (item.Rentals != null && item.Rentals.Any(r => r.Status == "Confirmed" || r.Status == "Pending"))
+                                                {
+                                                    var activeRental = item.Rentals.FirstOrDefault(r => r.Status == "Confirmed" || r.Status == "Pending");
+                                                    <button type="button" class="btn btn-sm btn-outline-info" 
+                                                            data-bs-toggle="modal" 
+                                                            data-bs-target="#renterModal-@item.Id">
+                                                        <i class="fas fa-user me-1"></i>Xem thông tin
+                                                    </button>
+                                                    
+                                                    <!-- Modal for renter information -->
+                                                    <div class="modal fade" id="renterModal-@item.Id" tabindex="-1" aria-labelledby="renterModalLabel-@item.Id" aria-hidden="true">
+                                                        <div class="modal-dialog">
+                                                            <div class="modal-content">
+                                                                <div class="modal-header bg-primary text-white">
+                                                                    <h5 class="modal-title" id="renterModalLabel-@item.Id">Thông tin người thuê</h5>
+                                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                                </div>
+                                                                <div class="modal-body">
+                                                                    @if (activeRental != null && activeRental.User != null)
+                                                                    {
+                                                                        <div class="mb-3 text-center">
+                                                                            <div class="avatar bg-light rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                                                                                <i class="fas fa-user fs-2 text-primary"></i>
+                                                                            </div>
+                                                                            <h5>@activeRental.User.FullName</h5>
+                                                                            <p class="text-muted">@(activeRental.Status == "Confirmed" ? "Đã xác nhận" : "Đang chờ xác nhận")</p>
+                                                                        </div>
+                                                                        
+                                                                        <div class="d-flex flex-column">
+                                                                            <div class="mb-3">
+                                                                                <h6 class="fw-bold">Thời gian thuê:</h6>
+                                                                                <p class="mb-1">
+                                                                                    <i class="fas fa-calendar me-2"></i>Từ: <strong>@activeRental.StartDate.ToString("dd/MM/yyyy")</strong>
+                                                                                </p>
+                                                                                <p>
+                                                                                    <i class="fas fa-calendar-check me-2"></i>Đến: <strong>@activeRental.EndDate.ToString("dd/MM/yyyy")</strong>
+                                                                                </p>
+                                                                            </div>
+                                                                            <div class="mb-3">
+                                                                                <h6 class="fw-bold">Thông tin liên hệ:</h6>
+                                                                                <p class="mb-1">
+                                                                                    <i class="fas fa-envelope me-2"></i>Email: <a href="mailto:@activeRental.User.Email">@activeRental.User.Email</a>
+                                                                                </p>
+                                                                                <p class="mb-1">
+                                                                                    <i class="fas fa-phone me-2"></i>Điện thoại: <a href="tel:@activeRental.User.PhoneNumber">@activeRental.User.PhoneNumber</a>
+                                                                                </p>
+                                                                                <p>
+                                                                                    <i class="fas fa-map-marker-alt me-2"></i>Địa chỉ: @activeRental.User.Address
+                                                                                </p>
+                                                                            </div>
+                                                                            <div>
+                                                                                <h6 class="fw-bold">Trạng thái thanh toán:</h6>
+                                                                                <p>
+                                                                                    @if (activeRental.PaymentStatus)
+                                                                                    {
+                                                                                        <span class="badge bg-success"><i class="fas fa-check me-1"></i>Đã thanh toán</span>
+                                                                                    }
+                                                                                    else
+                                                                                    {
+                                                                                        <span class="badge bg-warning"><i class="fas fa-clock me-1"></i>Chưa thanh toán</span>
+                                                                                    }
+                                                                                </p>
+                                                                            </div>
+                                                                        </div>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <p class="text-center text-muted">Không có thông tin người thuê</p>
+                                                                    }
+                                                                </div>
+                                                                <div class="modal-footer">
+                                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                                                                    @if (activeRental != null && activeRental.User != null)
+                                                                    {
+                                                                        <a href="mailto:@activeRental.User.Email" class="btn btn-primary">
+                                                                            <i class="fas fa-envelope me-2"></i>Liên hệ qua email
+                                                                        </a>
+                                                                    }
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">Chưa có người thuê</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <div class="btn-group">
+                                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">
+                                                        <i class="fas fa-eye me-1"></i>Xem
+                                                    </a>
+                                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">
+                                                        <i class="fas fa-edit me-1"></i>Sửa
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Lịch sử đặt phòng</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Phòng</th>
+                                        <th>Người thuê</th>
+                                        <th>Ngày bắt đầu</th>
+                                        <th>Ngày kết thúc</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thanh toán</th>
+                                        <th>Ngày đặt</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{
+                                        var allRentals = Model.SelectMany(r => r.Rentals).OrderByDescending(r => r.CreatedAt);
+                                    }
+                                    
+                                    @if (allRentals.Any())
+                                    {
+                                        foreach (var rental in allRentals)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <a asp-action="Details" asp-route-id="@rental.RoomId" class="text-decoration-none">
+                                                        @(rental.Room?.Title ?? "Không rõ")
+                                                    </a>
+                                                </td>
+                                                <td>@(rental.User?.FullName ?? "Không rõ")</td>
+                                                <td>@rental.StartDate.ToString("dd/MM/yyyy")</td>
+                                                <td>@rental.EndDate.ToString("dd/MM/yyyy")</td>
+                                                <td>
+                                                    @switch (rental.Status)
+                                                    {
+                                                        case "Pending":
+                                                            <span class="badge bg-warning">Đang chờ duyệt</span>
+                                                            break;
+                                                        case "Confirmed":
+                                                            <span class="badge bg-success">Đã xác nhận</span>
+                                                            break;
+                                                        case "Completed":
+                                                            <span class="badge bg-info">Đã hoàn thành</span>
+                                                            break;
+                                                        case "Cancelled":
+                                                            <span class="badge bg-danger">Đã hủy</span>
+                                                            break;
+                                                        default:
+                                                            <span class="badge bg-secondary">@rental.Status</span>
+                                                            break;
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @if (rental.PaymentStatus)
+                                                    {
+                                                        <span class="badge bg-success">Đã thanh toán</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-danger">Chưa thanh toán</span>
+                                                    }
+                                                </td>
+                                                <td>@rental.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td colspan="7" class="text-center py-3 text-muted">Chưa có lịch sử đặt phòng</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div> 

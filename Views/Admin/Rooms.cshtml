@@ -1,0 +1,180 @@
+@model IEnumerable<BTL_RENTING.Models.Room>
+@{
+    ViewData["Title"] = "Quản lý phòng trọ";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid px-4">
+    <h1 class="mt-4">Quản lý phòng trọ</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a asp-action="Index">Trang quản trị</a></li>
+        <li class="breadcrumb-item active">Quản lý phòng trọ</li>
+    </ol>
+
+    <!-- Filter Section -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-filter me-1"></i>
+            Bộ lọc
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label for="searchString" class="form-label">Tìm kiếm</label>
+                    <input type="text" class="form-control" id="searchString" name="searchString" placeholder="Nhập từ khóa..." value="@ViewBag.CurrentFilter">
+                </div>
+                <div class="col-md-3">
+                    <label for="categoryId" class="form-label">Loại phòng</label>
+                    <select class="form-select" id="categoryId" name="categoryId">
+                        <option value="">Tất cả loại phòng</option>
+                        @foreach (var category in ViewBag.Categories)
+                        {
+                            <option value="@category.Id" selected="@(ViewBag.CategoryId == category.Id)">@category.NameCategory</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="status" class="form-label">Trạng thái</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="available">Đang cho thuê</option>
+                        <option value="unavailable">Đã ẩn</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search me-1"></i> Tìm kiếm
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-table me-1"></i>
+            Danh sách phòng trọ (@Model.Count())
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã</th>
+                            <th>
+                                <a asp-action="Rooms" asp-route-sortOrder="@ViewBag.TitleSortParam">
+                                    Tiêu đề
+                                    <i class="fas fa-sort"></i>
+                                </a>
+                            </th>
+                            <th>Địa chỉ</th>
+                            <th>
+                                <a asp-action="Rooms" asp-route-sortOrder="@ViewBag.PriceSortParam">
+                                    Giá thuê
+                                    <i class="fas fa-sort"></i>
+                                </a>
+                            </th>
+                            <th>Loại phòng</th>
+                            <th>Chủ phòng</th>
+                            <th>Trạng thái</th>
+                            <th style="width: 180px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Id</td>
+                                <td>@item.Title</td>
+                                <td>@item.Address</td>
+                                <td>@item.Price.ToString("N0") đ</td>
+                                <td>@item.Category.NameCategory</td>
+                                <td>@item.Owner.FullName</td>
+                                <td>
+                                    @if (item.IsAvailable)
+                                    {
+                                        <span class="badge bg-success">Đang cho thuê</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Đã ẩn</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="dropdown">
+                                        <button class="btn btn-secondary dropdown-toggle btn-sm" type="button" id="dropdownMenu2" data-bs-toggle="dropdown" aria-expanded="false">
+                                            Thao tác
+                                        </button>
+                                        <ul class="dropdown-menu" aria-labelledby="dropdownMenu2">
+                                            <li><a class="dropdown-item" asp-action="RoomDetails" asp-route-id="@item.Id">Chi tiết</a></li>
+                                            
+                                            @*
+                                            <!-- Approval Actions - Commented out until ApprovalStatus column exists -->
+                                            @if (item.ApprovalStatus == "Pending")
+                                            {
+                                                <li>
+                                                    <form asp-action="UpdateRoomApproval" method="post">
+                                                        <input type="hidden" name="id" value="@item.Id" />
+                                                        <input type="hidden" name="approvalStatus" value="Approved" />
+                                                        <button type="submit" class="dropdown-item text-success">Duyệt</button>
+                                                    </form>
+                                                </li>
+                                                <li>
+                                                    <form asp-action="UpdateRoomApproval" method="post">
+                                                        <input type="hidden" name="id" value="@item.Id" />
+                                                        <input type="hidden" name="approvalStatus" value="Rejected" />
+                                                        <button type="submit" class="dropdown-item text-danger">Từ chối</button>
+                                                    </form>
+                                                </li>
+                                            }
+                                            @if (item.ApprovalStatus == "Rejected")
+                                            {
+                                                <li>
+                                                    <form asp-action="UpdateRoomApproval" method="post">
+                                                        <input type="hidden" name="id" value="@item.Id" />
+                                                        <input type="hidden" name="approvalStatus" value="Approved" />
+                                                        <button type="submit" class="dropdown-item text-success">Duyệt</button>
+                                                    </form>
+                                                </li>
+                                            }
+                                            *@
+                                            
+                                            <li>
+                                                <form asp-action="ToggleRoomStatus" method="post">
+                                                    <input type="hidden" name="id" value="@item.Id" />
+                                                    <button type="submit" class="dropdown-item">
+                                                        @if (item.IsAvailable)
+                                                        {
+                                                            <span>Ẩn phòng</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span>Hiện phòng</span>
+                                                        }
+                                                    </button>
+                                                </form>
+                                            </li>
+                                            <li>
+                                                <form asp-action="DeleteRoom" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn xóa phòng này?');">
+                                                    <input type="hidden" name="id" value="@item.Id" />
+                                                    <button type="submit" class="dropdown-item text-danger">Xóa</button>
+                                                </form>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center">Không tìm thấy phòng trọ nào</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div> 

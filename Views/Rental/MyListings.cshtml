@@ -1,0 +1,145 @@
+@model IEnumerable<BTL_RENTING.Models.Rental>
+
+@{
+    ViewData["Title"] = "Quản lý đặt phòng";
+}
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Quản lý đặt phòng</h1>
+        <a asp-controller="Room" asp-action="Create" class="btn btn-primary">
+            <i class="fas fa-plus-circle me-1"></i> Đăng tin mới
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (Model.Any())
+    {
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">Yêu cầu đặt phòng</h3>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Tên phòng</th>
+                                <th>Người đặt</th>
+                                <th>Ngày bắt đầu</th>
+                                <th>Ngày kết thúc</th>
+                                <th>Tiền cọc</th>
+                                <th>Trạng thái</th>
+                                <th>Thanh toán</th>
+                                <th>Ngày đặt</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var rental in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-controller="Room" asp-action="Details" asp-route-id="@rental.RoomId">
+                                            @rental.Room.Title
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-user-circle me-2 text-primary"></i>
+                                            @rental.User?.FullName<br>
+                                            <small class="text-muted">@rental.User?.PhoneNumber</small>
+                                        </div>
+                                    </td>
+                                    <td>@rental.StartDate.ToString("dd/MM/yyyy")</td>
+                                    <td>@rental.EndDate.ToString("dd/MM/yyyy")</td>
+                                    <td>@((rental.Room.Price * 0.1m).ToString("N0")) VNĐ</td>
+                                    <td>
+                                        @switch (rental.Status)
+                                        {
+                                            case "Pending":
+                                                <span class="badge bg-warning">Đang chờ duyệt</span>
+                                                break;
+                                            case "Confirmed":
+                                                <span class="badge bg-success">Đã xác nhận</span>
+                                                break;
+                                            case "Completed":
+                                                <span class="badge bg-info">Đã hoàn thành</span>
+                                                break;
+                                            case "Cancelled":
+                                                <span class="badge bg-danger">Đã hủy</span>
+                                                break;
+                                            default:
+                                                <span class="badge bg-secondary">@rental.Status</span>
+                                                break;
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (rental.PaymentStatus)
+                                        {
+                                            <span class="badge bg-success">Đã thanh toán</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">Chưa thanh toán</span>
+                                        }
+                                    </td>
+                                    <td>@rental.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>
+                                        @if (rental.Status == "Pending")
+                                        {
+                                            <div class="btn-group" role="group">
+                                                <form asp-action="Approve" asp-route-id="@rental.Id" method="post">
+                                                    <button type="submit" class="btn btn-sm btn-success me-1">
+                                                        <i class="fas fa-check"></i> Chấp nhận
+                                                    </button>
+                                                </form>
+                                                <form asp-action="Reject" asp-route-id="@rental.Id" method="post">
+                                                    <button type="submit" class="btn btn-sm btn-danger">
+                                                        <i class="fas fa-times"></i> Từ chối
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Đã xử lý</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <h4 class="alert-heading">Chưa có yêu cầu đặt phòng!</h4>
+            <p>Hiện tại bạn chưa có yêu cầu đặt phòng nào. Hãy đăng tin cho thuê phòng để thu hút người thuê.</p>
+            <hr>
+            <p class="mb-0">
+                <a asp-controller="Room" asp-action="Create" class="btn btn-primary">
+                    <i class="fas fa-plus-circle me-1"></i> Đăng tin mới
+                </a>
+            </p>
+        </div>
+    }
+</div> 

@@ -1,0 +1,249 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Tìm phòng trọ, đặt phòng nhanh chóng và tiện lợi" />
+    <meta name="keywords" content="nhà trọ, phòng trọ, thuê phòng, phòng giá rẻ" />
+    <meta name="author" content="Trọ Tốt" />
+    <meta name="theme-color" content="#007bff" />
+    <title>@ViewData["Title"] - Trọ Tốt</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="~/favicon.ico" />
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Styles -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/BTL_RENTING.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="page-container">
+        <header>
+            <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark border-bottom box-shadow mb-3">
+                <div class="container">
+                    <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                        <img src="~/images/Trọ tốt.png" alt="Trọ Tốt" class="logo-img" height="40">
+                    </a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                            aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                        <ul class="navbar-nav flex-grow-1">
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">
+                                    <i class="fas fa-home me-1"></i>Trang chủ
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Room" asp-action="Index">
+                                    <i class="fas fa-search me-1"></i>Tìm phòng
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Room" asp-action="Create">
+                                    <i class="fas fa-plus-circle me-1"></i>Đăng tin
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Room" asp-action="AllRooms">
+                                    <i class="fas fa-plus-circle me-1"></i>Tất cả phòng trọ</a>
+                            </li>
+
+                        </ul>
+                        <ul class="navbar-nav">
+                            @if (Context.Session.GetInt32("UserId") != null)
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fas fa-user-circle me-1"></i>@Context.Session.GetString("UserName")
+                                    </a>
+                                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                                        <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile"><i class="fas fa-id-card me-2"></i>Hồ sơ</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Rental" asp-action="MyRentals"><i class="fas fa-list me-2"></i>Đơn đặt phòng</a></li>
+                                        @if (Context.Session.GetString("UserRole") == "admin")
+                                        {
+                                            <li><a class="dropdown-item" asp-controller="Admin" asp-action="Index"><i class="fas fa-tachometer-alt me-2"></i>Trang quản trị</a></li>
+                                        }
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="dropdown-item"><i class="fas fa-sign-out-alt me-2"></i>Đăng xuất</button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="nav-item my-1 my-sm-0">
+                                    <a class="nav-link" asp-controller="Account" asp-action="Login"><i class="fas fa-sign-in-alt me-1"></i>Đăng nhập</a>
+                                </li>
+                                <li class="nav-item my-1 my-sm-0 ms-sm-2">
+                                    <a class="nav-link btn btn-outline-light rounded-pill px-3" asp-controller="Account" asp-action="Register"><i class="fas fa-user-plus me-1"></i>Đăng ký</a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+        </header>
+        
+        <div class="container content-wrapper">
+            <main role="main" class="pb-3">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i> @TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                
+                @RenderBody()
+            </main>
+        </div>
+
+        <footer class="footer text-light bg-dark">
+            <div class="container py-4">
+                <div class="row gy-4">
+                    <div class="col-lg-4 col-md-6">
+                        <h5 class="mb-3">
+                            <img src="~/images/Trọ tốt.png" alt="Trọ Tốt" class="footer-logo-img" height="40">
+                        </h5>
+                        <p class="text-light-50">Nền tảng kết nối chủ trọ và người thuê.</p>
+                        <div class="d-flex mt-3 social-links">
+                            <a href="#" class="me-2"><i class="fab fa-facebook"></i></a>
+                            <a href="#" class="me-2"><i class="fab fa-twitter"></i></a>
+                            <a href="#" class="me-2"><i class="fab fa-instagram"></i></a>
+                            <a href="#" class="me-2"><i class="fab fa-youtube"></i></a>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-6 col-6">
+                        <h5 class="mb-3">Liên kết</h5>
+                        <ul class="list-unstyled">
+                            <li class="mb-2"><a class="text-light text-decoration-none" asp-controller="Home" asp-action="Index"><i class="fas fa-angle-right me-2"></i>Trang chủ</a></li>
+                            <li class="mb-2"><a class="text-light text-decoration-none" asp-controller="Room" asp-action="Index"><i class="fas fa-angle-right me-2"></i>Tìm phòng</a></li>
+                            <li class="mb-2"><a class="text-light text-decoration-none" asp-controller="Home" asp-action="Privacy"><i class="fas fa-angle-right me-2"></i>Chính sách</a></li>
+                            <li class="mb-2"><a class="text-light text-decoration-none" href="#"><i class="fas fa-angle-right me-2"></i>Điều khoản</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-2 col-md-6 col-6">
+                        <h5 class="mb-3">Phòng trọ</h5>
+                        <ul class="list-unstyled">
+                            <li class="mb-2"><a class="text-light text-decoration-none" href="#"><i class="fas fa-angle-right me-2"></i>Phòng mới</a></li>
+                            <li class="mb-2"><a class="text-light text-decoration-none" href="#"><i class="fas fa-angle-right me-2"></i>Cho sinh viên</a></li>
+                            <li class="mb-2"><a class="text-light text-decoration-none" href="#"><i class="fas fa-angle-right me-2"></i>Gần trung tâm</a></li>
+                            <li class="mb-2"><a class="text-light text-decoration-none" href="#"><i class="fas fa-angle-right me-2"></i>Giá rẻ</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <h5 class="mb-3">Liên hệ</h5>
+                        <address class="mb-0">
+                            <p class="mb-2"><i class="fas fa-map-marker-alt me-2"></i>Hà Nội, Việt Nam</p>
+                            <p class="mb-2"><i class="fas fa-phone me-2"></i><a class="text-light text-decoration-none" href="tel:+84123456789">+84 123 456 789</a></p>
+                            <p class="mb-2"><i class="fas fa-envelope me-2"></i><a class="text-light text-decoration-none" href="mailto:info@timnhatro.com">info@timnhatro.com</a></p>
+                            <p class="mb-0"><i class="fas fa-clock me-2"></i>08:00 - 17:00, Thứ 2 - Thứ 6</p>
+                        </address>
+                    </div>
+                </div>
+                <hr class="my-4 bg-light opacity-25">
+                <div class="row align-items-center">
+                    <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                        <p class="mb-0">&copy; 2025 - Trọ Tốt</p>
+                    </div>
+                    <div class="col-md-6 text-center text-md-end">
+                        <a class="text-light text-decoration-none me-3" asp-controller="Home" asp-action="Privacy">Chính sách bảo mật</a>
+                        <a class="text-light text-decoration-none" href="#">Điều khoản dịch vụ</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <button id="back-to-top" class="btn btn-primary rounded-circle position-fixed bottom-0 end-0 translate-middle d-none">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    
+    <script>
+        // Back to top button
+        document.addEventListener('DOMContentLoaded', function() {
+            const backToTopButton = document.getElementById('back-to-top');
+            
+            // Handle scroll event
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 300) {
+                    backToTopButton.classList.remove('d-none');
+                    backToTopButton.classList.add('d-block', 'm-5');
+                } else {
+                    backToTopButton.classList.remove('d-block');
+                    backToTopButton.classList.add('d-none');
+                }
+            });
+            
+            // Handle click event
+            if (backToTopButton) {
+                backToTopButton.addEventListener('click', function() {
+                    window.scrollTo({
+                        top: 0,
+                        behavior: 'smooth'
+                    });
+                    return false;
+                });
+            }
+            
+            // Fix navbar on mobile
+            if (window.innerWidth < 576) {
+                const navbarCollapse = document.querySelector('.navbar-collapse');
+                if (navbarCollapse) {
+                    navbarCollapse.addEventListener('shown.bs.collapse', function() {
+                        const navLinks = document.querySelectorAll('.navbar-collapse .nav-link');
+                        navLinks.forEach(link => {
+                            link.classList.add('py-2', 'border-bottom', 'border-secondary', 'border-opacity-25');
+                        });
+                    });
+                }
+            }
+            
+            // Initialize alert dismissal
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                const closeBtn = alert.querySelector('.btn-close');
+                if (closeBtn) {
+                    closeBtn.addEventListener('click', function() {
+                        alert.classList.remove('show');
+                        setTimeout(() => {
+                            alert.remove();
+                        }, 150);
+                    });
+                }
+                
+                // Auto dismiss after 5 seconds
+                setTimeout(() => {
+                    alert.classList.remove('show');
+                    setTimeout(() => {
+                        alert.remove();
+                    }, 150);
+                }, 5000);
+            });
+        });
+    </script>
+    
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,60 @@
+@{
+    ViewData["Title"] = "Đăng nhập quản trị";
+    Layout = "_AdminLoginLayout";
+}
+
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <div class="col-lg-5 col-md-7">
+            <div class="card shadow-lg border-0 rounded-lg mt-5">
+                <div class="card-header bg-dark text-white text-center py-4">
+                    <img src="~/images/Trọ tốt.png" alt="Trọ Tốt" class="logo-img mb-3" height="60">
+                    <h3 class="my-2">Đăng nhập quản trị</h3>
+                </div>
+                <div class="card-body p-4">
+                    @if (ViewBag.ErrorMessage != null)
+                    {
+                        <div class="alert alert-danger mb-4" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            @ViewBag.ErrorMessage
+                        </div>
+                    }
+                    
+                    <form method="post" asp-controller="Admin" asp-action="Login">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label for="email" class="form-label small fw-bold">Email</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                <input type="email" class="form-control" id="email" name="email" placeholder="Nhập email quản trị" required autofocus>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="password" class="form-label small fw-bold">Mật khẩu</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                <input type="password" class="form-control" id="password" name="password" placeholder="Nhập mật khẩu" required>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex align-items-center justify-content-between mt-4 mb-0">
+                            <a href="@Url.Action("Index", "Home")" class="text-decoration-none">
+                                <i class="fas fa-arrow-left me-1"></i>Về trang chủ
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="fas fa-sign-in-alt me-2"></i>Đăng nhập
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer text-center py-3 bg-light">
+                    <div class="small text-muted">Khu vực dành cho quản trị viên hệ thống</div>
+                    <div class="small text-muted mt-2">
+                        <i class="fas fa-shield-alt me-1"></i>Yêu cầu quyền truy cập đặc biệt
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 

@@ -1,0 +1,257 @@
+@model IEnumerable<BTL_RENTING.Models.Rental>
+@{
+    ViewData["Title"] = "Quản lý đặt phòng";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid px-4">
+    <h1 class="mt-4">Quản lý đặt phòng</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a asp-action="Index">Trang quản trị</a></li>
+        <li class="breadcrumb-item active">Quản lý đặt phòng</li>
+    </ol>
+
+    <!-- Filter Section -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-filter me-1"></i>
+            Bộ lọc
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-8">
+                    <label for="searchString" class="form-label">Tìm kiếm</label>
+                    <input type="text" class="form-control" id="searchString" name="searchString" placeholder="Tên phòng, tên người dùng hoặc email...">
+                </div>
+                <div class="col-md-2">
+                    <label for="status" class="form-label">Trạng thái</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="">Tất cả</option>
+                        <option value="Pending">Chờ xác nhận</option>
+                        <option value="Confirmed">Đã xác nhận</option>
+                        <option value="Completed">Hoàn thành</option>
+                        <option value="Cancelled">Đã hủy</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search me-1"></i> Tìm kiếm
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-calendar-check me-1"></i>
+            Danh sách đặt phòng (@Model.Count())
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã</th>
+                            <th>Phòng</th>
+                            <th>Người đặt</th>
+                            <th>Thời gian thuê</th>
+                            <th>Ngày đặt</th>
+                            <th>Trạng thái</th>
+                            <th style="width: 180px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Id</td>
+                                <td>
+                                    <a asp-action="RoomDetails" asp-route-id="@item.RoomId">
+                                        @(item.Room != null ? item.Room.Title : "Không có thông tin")
+                                    </a>
+                                </td>
+                                <td>
+                                    <a asp-action="UserDetails" asp-route-id="@item.UserId">
+                                        @(item.User != null ? item.User.FullName : "Không có thông tin")
+                                    </a>
+                                </td>
+                                <td>
+                                    @(item.StartDate != default ? item.StartDate.ToString("dd/MM/yyyy") : "N/A") - 
+                                    @(item.EndDate != default ? item.EndDate.ToString("dd/MM/yyyy") : "N/A")
+                                </td>
+                                <td>@(item.CreatedAt != default ? item.CreatedAt.ToString("dd/MM/yyyy HH:mm") : "N/A")</td>
+                                <td>
+                                    @switch (item.Status)
+                                    {
+                                        case "Pending":
+                                            <span class="badge bg-warning text-dark">Chờ xác nhận</span>
+                                            break;
+                                        case "Confirmed":
+                                            <span class="badge bg-success">Đã xác nhận</span>
+                                            break;
+                                        case "Completed":
+                                            <span class="badge bg-primary">Hoàn thành</span>
+                                            break;
+                                        case "Cancelled":
+                                            <span class="badge bg-danger">Đã hủy</span>
+                                            break;
+                                        default:
+                                            <span class="badge bg-secondary">@item.Status</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    <div class="btn-group">
+                                        @if (item.Status == "Pending")
+                                        {
+                                            <form asp-action="UpdateRentalStatus" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <input type="hidden" name="status" value="Confirmed" />
+                                                <button type="submit" class="btn btn-sm btn-success" title="Xác nhận">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                            </form>
+                                            <form asp-action="UpdateRentalStatus" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <input type="hidden" name="status" value="Cancelled" />
+                                                <button type="submit" class="btn btn-sm btn-danger" title="Hủy">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                        @if (item.Status == "Confirmed")
+                                        {
+                                            <form asp-action="UpdateRentalStatus" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <input type="hidden" name="status" value="Completed" />
+                                                <button type="submit" class="btn btn-sm btn-primary" title="Hoàn thành">
+                                                    <i class="fas fa-flag-checkered"></i>
+                                                </button>
+                                            </form>
+                                            <form asp-action="UpdateRentalStatus" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <input type="hidden" name="status" value="Cancelled" />
+                                                <button type="submit" class="btn btn-sm btn-danger" title="Hủy">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                        <button type="button" class="btn btn-sm btn-info" 
+                                                data-bs-toggle="modal" data-bs-target="#detailModal-@item.Id" title="Chi tiết">
+                                            <i class="fas fa-info-circle"></i>
+                                        </button>
+                                    </div>
+
+                                    <!-- Detail Modal -->
+                                    <div class="modal fade" id="detailModal-@item.Id" tabindex="-1" aria-labelledby="detailModalLabel-@item.Id" aria-hidden="true">
+                                        <div class="modal-dialog modal-lg">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="detailModalLabel-@item.Id">Chi tiết đặt phòng #@item.Id</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <div class="row mb-3">
+                                                        <div class="col-md-6">
+                                                            <h6 class="fw-bold">Thông tin phòng</h6>
+                                                            <p><strong>Tên phòng:</strong> @(item.Room != null ? item.Room.Title : "Không có thông tin")</p>
+                                                            <p><strong>Địa chỉ:</strong> @(item.Room != null ? item.Room.Address : "Không có thông tin")</p>
+                                                            <p><strong>Giá thuê:</strong> @(item.Room != null ? item.Room.Price.ToString("N0") + " đ" : "Không có thông tin")</p>
+                                                            <p><strong>Chủ phòng:</strong> 
+                                                            @if (item.Room?.Owner != null)
+                                                            {
+                                                                @item.Room.Owner.FullName
+                                                            }
+                                                            else
+                                                            {
+                                                                <span>Không có thông tin</span>
+                                                            }
+                                                            </p>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <h6 class="fw-bold">Thông tin người đặt</h6>
+                                                            <p><strong>Họ tên:</strong> @(item.User != null ? item.User.FullName : "Không có thông tin")</p>
+                                                            <p><strong>Email:</strong> @(item.User != null ? item.User.Email : "Không có thông tin")</p>
+                                                            <p><strong>Điện thoại:</strong> @(item.User != null ? item.User.PhoneNumber : "Không có thông tin")</p>
+                                                            <p><strong>Địa chỉ:</strong> @(item.User != null ? item.User.Address : "Không có thông tin")</p>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-md-6">
+                                                            <h6 class="fw-bold">Thời gian đặt phòng</h6>
+                                                            <p><strong>Ngày đặt:</strong> @(item.CreatedAt != default ? item.CreatedAt.ToString("dd/MM/yyyy HH:mm") : "Không có thông tin")</p>
+                                                            <p><strong>Thời gian thuê:</strong> 
+                                                                @(item.StartDate != default ? item.StartDate.ToString("dd/MM/yyyy") : "N/A") - 
+                                                                @(item.EndDate != default ? item.EndDate.ToString("dd/MM/yyyy") : "N/A")
+                                                            </p>
+                                                            <p><strong>Số ngày:</strong> @(item.StartDate != default && item.EndDate != default ? (item.EndDate - item.StartDate).Days.ToString() : "0") ngày</p>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <h6 class="fw-bold">Trạng thái</h6>
+                                                            <p>
+                                                                <strong>Hiện tại:</strong>
+                                                                @switch (item.Status)
+                                                                {
+                                                                    case "Pending":
+                                                                        <span class="badge bg-warning text-dark">Chờ xác nhận</span>
+                                                                        break;
+                                                                    case "Confirmed":
+                                                                        <span class="badge bg-success">Đã xác nhận</span>
+                                                                        break;
+                                                                    case "Completed":
+                                                                        <span class="badge bg-primary">Hoàn thành</span>
+                                                                        break;
+                                                                    case "Cancelled":
+                                                                        <span class="badge bg-danger">Đã hủy</span>
+                                                                        break;
+                                                                    default:
+                                                                        <span class="badge bg-secondary">@item.Status</span>
+                                                                        break;
+                                                                }
+                                                            </p>
+                                                            <p><strong>Thanh toán:</strong> @(item.PaymentStatus ? "Đã thanh toán" : "Chưa thanh toán")</p>
+                                                            @if (item.UpdatedAt.HasValue)
+                                                            {
+                                                                <p><strong>Cập nhật lần cuối:</strong> @item.UpdatedAt.Value.ToString("dd/MM/yyyy HH:mm")</p>
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                                                    @if (item.Status == "Pending")
+                                                    {
+                                                        <form asp-action="UpdateRentalStatus" method="post" class="d-inline">
+                                                            @Html.AntiForgeryToken()
+                                                            <input type="hidden" name="id" value="@item.Id" />
+                                                            <input type="hidden" name="status" value="Confirmed" />
+                                                            <button type="submit" class="btn btn-success">
+                                                                <i class="fas fa-check me-1"></i> Xác nhận đặt phòng
+                                                            </button>
+                                                        </form>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center">Không tìm thấy đơn đặt phòng nào</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div> 

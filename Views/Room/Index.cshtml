@@ -1,0 +1,158 @@
+@model IEnumerable<BTL_RENTING.Models.Room>
+
+@{
+    ViewData["Title"] = "Tìm phòng";
+}
+
+<div class="container">
+    <!-- Page Title -->
+    <div class="d-flex justify-content-between align-items-center my-4">
+        <h1 class="h2 mb-0">Tìm phòng <small class="text-muted fs-6">(@Model.Count() kết quả)</small></h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Trang chủ</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Tìm phòng</li>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- Search Form -->
+    <div class="search-form mb-4">
+        <form method="get" asp-action="Index">
+            <div class="row g-3">
+                <div class="col-md-4 col-12">
+                    <label for="location" class="form-label">Vị trí</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
+                        <input type="text" class="form-control" id="location" name="location" 
+                               value="@Context.Request.Query["location"]" placeholder="Nhập địa điểm">
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6 col-12">
+                    <label for="priceRange" class="form-label">Giá (VND)</label>
+                    <select class="form-select" id="priceRange" name="priceRange">
+                        <option value="">Tất cả</option>
+                        <option value="1" selected="@(Context.Request.Query["priceRange"] == "1" ? true : false)">Dưới 1 triệu</option>
+                        <option value="2" selected="@(Context.Request.Query["priceRange"] == "2" ? true : false)">1 - 2 triệu</option>
+                        <option value="3" selected="@(Context.Request.Query["priceRange"] == "3" ? true : false)">2 - 3 triệu</option>
+                        <option value="4" selected="@(Context.Request.Query["priceRange"] == "4" ? true : false)">3 - 5 triệu</option>
+                        <option value="5" selected="@(Context.Request.Query["priceRange"] == "5" ? true : false)">Trên 5 triệu</option>
+                    </select>
+                </div>
+                <div class="col-md-3 col-sm-6 col-12">
+                    <label for="categoryId" class="form-label">Loại phòng</label>
+                    <select class="form-select" id="categoryId" name="categoryId">
+                        <option value="">Tất cả</option>
+                        @foreach (var category in ViewBag.Categories)
+                        {
+                            bool isSelected = Context.Request.Query["categoryId"] == category.Id.ToString();
+                            <option value="@category.Id" selected="@isSelected">
+                                @category.NameCategory
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2 col-12">
+                    <label class="d-md-block d-none form-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search me-2"></i>Tìm kiếm
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Room List -->
+    @if (Model.Any())
+    {
+        <div class="row g-4">
+            @foreach (var room in Model)
+            {
+                <div class="col-md-6 col-lg-4 col-sm-6 col-12">
+                    <div class="card room-card h-100">
+                        <div class="position-relative">
+                            @if (!string.IsNullOrEmpty(room.ImageUrl))
+                            {
+                                <img src='~/images/@room.ImageUrl' class="card-img-top" alt="@room.Title">
+                            }
+                            else
+                            {
+                                <img src="~/images/room1.jpg" class="card-img-top" alt="Không có ảnh">
+                            }
+                            <span class="badge bg-primary position-absolute top-0 end-0 m-3 px-2 py-1 rounded-pill">@room.Category?.NameCategory</span>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title mb-2">@room.Title</h5>
+                            <p class="card-text text-muted mb-2 address-text">
+                                <i class="fas fa-map-marker-alt me-2"></i>@room.Address
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <span class="room-feature"><i class="fas fa-user me-1"></i>@room.MaxOccupants người</span>
+                                </div>
+                                <span class="room-price fs-5 fw-bold text-primary">@string.Format("{0:n0}", room.Price) đ</span>
+                            </div>
+                            <a asp-action="Details" asp-route-id="@room.Id" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-info-circle me-2"></i>Xem chi tiết
+                            </a>
+                        </div>
+                        <div class="card-footer bg-white">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-user-circle fs-4 me-2 text-secondary"></i>
+                                <small class="landlord-name">@room.Owner?.FullName</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Pagination -->
+        <div class="d-flex justify-content-center mt-5">
+            <nav aria-label="Page navigation">
+                <ul class="pagination">
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#" tabindex="-1" aria-disabled="true">Trước</a>
+                    </li>
+                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                    <li class="page-item">
+                        <a class="page-link" href="#">Sau</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+    else
+    {
+        <div class="py-5 text-center">
+            <div class="py-5">
+                <i class="fas fa-search fa-4x text-muted mb-4"></i>
+                <h3>Không tìm thấy phòng trọ nào</h3>
+                <p class="text-muted">Không có phòng trọ nào phù hợp với tiêu chí tìm kiếm của bạn.</p>
+                <a href="@Url.Action("Index")" class="btn btn-primary mt-3">
+                    <i class="fas fa-sync-alt me-2"></i>Xem tất cả phòng trọ
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Save filter state
+        $(document).ready(function() {
+            // Get filter values from URL params
+            const urlParams = new URLSearchParams(window.location.search);
+            
+            // Set selected value for search filters
+            if (urlParams.has('location')) {
+                $('#location').val(urlParams.get('location'));
+            }
+            
+            // Trigger animation for new results
+            $('.room-card').addClass('fade-in');
+        });
+    </script>
+} 

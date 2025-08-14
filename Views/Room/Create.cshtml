@@ -1,0 +1,344 @@
+@model BTL_RENTING.Models.Room
+
+@{
+    ViewData["Title"] = "Đăng tin phòng trọ";
+}
+
+<div class="container">
+    <h1 class="mb-4">Đăng tin phòng trọ</h1>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="card-title h4 mb-0">Thông tin phòng trọ</h2>
+                </div>
+                <div class="card-body">
+                    <form id="createRoomForm" asp-action="Create" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label">Tiêu đề</label>
+                            <input asp-for="Title" class="form-control" required />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label asp-for="idCategory" class="form-label">Loại phòng</label>
+                            <select asp-for="idCategory" class="form-select" asp-items="ViewBag.Categories" required>
+                                <option value="">-- Chọn loại phòng --</option>
+                            </select>
+                            <span asp-validation-for="idCategory" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label asp-for="Address" class="form-label">Địa chỉ</label>
+                            <input asp-for="Address" class="form-control" required />
+                            <span asp-validation-for="Address" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="Price" class="form-label">Giá thuê (VNĐ/tháng)</label>
+                                <input asp-for="Price" type="number" min="0" step="100000" class="form-control" required />
+                                <span asp-validation-for="Price" class="text-danger"></span>
+                                <div class="form-text">Tiền đặt cọc: 10% tiền thuê</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="MaxOccupants" class="form-label">Số người ở tối đa</label>
+                                <input asp-for="MaxOccupants" type="number" min="1" class="form-control" required />
+                                <span asp-validation-for="MaxOccupants" class="text-danger"></span>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label">Mô tả chi tiết</label>
+                            <textarea asp-for="Description" class="form-control" rows="5" required></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="RoomImage" class="form-label">Ảnh phòng trọ</label>
+                            <input type="file" id="RoomImage" name="RoomImage" class="form-control" accept="image/*" required />
+                            <div class="form-text">Tải lên ảnh minh họa cho phòng trọ của bạn (JPG, PNG)</div>
+                        </div>
+
+
+                        <div class="mb-3">
+                            <label asp-for="VerifyKey" class="form-label">Mã xác thực</label>
+                            <input asp-for="VerifyKey" class="form-control" id="VerifyKeyInput" required />
+                            <span asp-validation-for="VerifyKey" class="text-danger"></span>
+                            <small id="verifyKeyMsg" class="form-text"></small>
+                        </div>
+
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">Đăng tin</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="card-title h4 mb-0">Hướng dẫn</h2>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex">
+                            <i class="fas fa-check-circle text-success me-2 mt-1"></i>
+                            <div>Đặt tiêu đề ngắn gọn, thu hút</div>
+                        </li>
+                        <li class="list-group-item d-flex">
+                            <i class="fas fa-check-circle text-success me-2 mt-1"></i>
+                            <div>Mô tả đầy đủ thông tin về phòng: diện tích, tiện ích, điều kiện...</div>
+                        </li>
+                        <li class="list-group-item d-flex">
+                            <i class="fas fa-check-circle text-success me-2 mt-1"></i>
+                            <div>Cung cấp địa chỉ chính xác để người thuê tìm dễ dàng</div>
+                        </li>
+                        <li class="list-group-item d-flex">
+                            <i class="fas fa-check-circle text-success me-2 mt-1"></i>
+                            <div>Đăng ảnh chất lượng cao để thu hút người thuê</div>
+                        </li>
+                        <li class="list-group-item d-flex">
+                            <i class="fas fa-exclamation-triangle text-warning me-2 mt-1"></i>
+                            <div>Không đăng thông tin sai sự thật</div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@* 
+@section Scripts {
+    <script>
+        // Image preview
+        document.getElementById('RoomImage').addEventListener('change', function (e) {
+            if (e.target.files && e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const previewContainer = document.createElement('div');
+                    previewContainer.className = 'mt-2';
+                    
+                    const previewImg = document.createElement('img');
+                    previewImg.src = e.target.result;
+                    previewImg.alt = "Xem trước";
+                    previewImg.className = "img-thumbnail";
+                    previewImg.style = "max-height: 200px;";
+                    
+                    // Remove existing preview
+                    const existingPreview = document.querySelector('.preview-container');
+                    if (existingPreview) {
+                        existingPreview.remove();
+                    }
+                    
+                    previewContainer.appendChild(previewImg);
+                    previewContainer.className = 'preview-container';
+                    document.getElementById('RoomImage').parentNode.appendChild(previewContainer);
+                }
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+        
+        // Sử dụng Fetch API thay vì jQuery Ajax
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('createRoomForm');
+            const priceInput = document.querySelector('input[name="Price"]');
+            
+            // Hiển thị tiền đặt cọc động khi người dùng thay đổi giá
+            if (priceInput) {
+                priceInput.addEventListener('input', function() {
+                    const price = parseFloat(this.value) || 0;
+                    const deposit = price * 0.1;
+                    const depositText = deposit.toLocaleString('vi-VN') + ' VNĐ';
+                    this.nextElementSibling.nextElementSibling.innerText = 'Tiền đặt cọc: ' + depositText;
+                });
+            }
+            
+            // Xử lý form submission với Fetch API
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    // Kiểm tra form hợp lệ rồi mới submit
+                    if (!form.checkValidity()) {
+                        e.preventDefault();
+                        return;
+                    }
+                    
+                    // Nếu muốn sử dụng AJAX thay vì form submission thông thường, 
+                    // có thể mở comment phần dưới đây
+                    
+                    /* 
+                    e.preventDefault();
+                    const formData = new FormData(form);
+                    
+                    fetch(form.action, {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                        }
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Đã xảy ra lỗi khi đăng tin');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        // Redirect sau khi đăng tin thành công
+                        window.location.href = '/Room/Details/' + data.id;
+                    })
+                    .catch(error => {
+                        // Xử lý lỗi
+                        console.error('Error:', error);
+                        alert('Đã xảy ra lỗi: ' + error.message);
+                    });
+                    */
+                });
+            }
+            const verifyKeyInput = document.getElementById("VerifyKeyInput");
+            const verifyKeyMsg = document.getElementById("verifyKeyMsg");
+
+            if (verifyKeyInput) {
+                verifyKeyInput.addEventListener("input", function () {
+                    const verifyKey = this.value;
+
+                    fetch("/Room/CheckVerifyKey", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "RequestVerificationToken": document.querySelector('input[name="__RequestVerificationToken"]').value
+                        },
+                        body: JSON.stringify({ verifyKey: verifyKey })
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.isValid) {
+                            verifyKeyMsg.textContent = " Mã hợp lệ";
+                            verifyKeyMsg.style.color = "green";
+                        } else {
+                            verifyKeyMsg.textContent = " Mã phải bắt đầu bằng số và đủ 10 ký tự";
+                            verifyKeyMsg.style.color = "red";
+                        }
+                    })
+                    .catch(() => {
+                        verifyKeyMsg.textContent = "Không thể kiểm tra mã xác thực";
+                        verifyKeyMsg.style.color = "orange";
+                    });
+                });
+            }
+
+        });
+    </script>
+}  *@
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('createRoomForm');
+    const verifyKeyInput = document.getElementById("VerifyKeyInput");
+    const verifyKeyMsg = document.getElementById("verifyKeyMsg");
+
+    // Handle image preview
+    document.getElementById('RoomImage').addEventListener('change', function (e) {
+        if (e.target.files && e.target.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const previewContainer = document.createElement('div');
+                previewContainer.className = 'mt-2';
+                
+                const previewImg = document.createElement('img');
+                previewImg.src = e.target.result;
+                previewImg.alt = "Xem trước";
+                previewImg.className = "img-thumbnail";
+                previewImg.style = "max-height: 200px;";
+                
+                // Remove existing preview
+                const existingPreview = document.querySelector('.preview-container');
+                if (existingPreview) {
+                    existingPreview.remove();
+                }
+                
+                previewContainer.appendChild(previewImg);
+                previewContainer.className = 'preview-container';
+                document.getElementById('RoomImage').parentNode.appendChild(previewContainer);
+            }
+            reader.readAsDataURL(e.target.files[0]);
+        }
+    });
+
+    // Handle form submit with Fetch API
+    form.addEventListener('submit', function(e) {
+        // Check form validity first
+        if (!form.checkValidity()) {
+            e.preventDefault();
+            return;
+        }
+
+        // Prevent form from submitting normally
+        e.preventDefault();
+
+        const formData = new FormData(form);
+        
+        // Make the POST request to your server
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Redirect after successful posting
+                window.location.href = '/Room/Details/' + data.id;
+            } else {
+                // Handle errors, display message
+                alert('Lỗi: ' + (data.message || "Không xác định"));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Đã xảy ra lỗi khi đăng tin');
+        });
+    });
+});
+
+    </script>
+}
+@* [HttpPost]
+public async Task<IActionResult> Create(Room model, IFormFile RoomImage)
+{
+    if (ModelState.IsValid)
+    {
+        // Xử lý lưu ảnh
+        string fileName = null;
+        if (RoomImage != null && RoomImage.Length > 0)
+        {
+            string uploads = Path.Combine(_env.WebRootPath, "uploads");
+            Directory.CreateDirectory(uploads);
+            fileName = Guid.NewGuid().ToString() + Path.GetExtension(RoomImage.FileName);
+            string filePath = Path.Combine(uploads, fileName);
+
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await RoomImage.CopyToAsync(stream);
+            }
+
+            model.ImagePath = "/uploads/" + fileName;
+        }
+
+        model.CreatedAt = DateTime.Now;
+        _context.Rooms.Add(model);
+        await _context.SaveChangesAsync();
+
+        return Json(new { success = true, id = model.Id });
+    }
+
+    return Json(new { success = false, message = "Dữ liệu không hợp lệ" });
+} *@
